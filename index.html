@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Seng SokSomnang | Social Nexus Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* sleek feel */
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 20%, #0a0c15, #020408);
+            font-family: 'Poppins', 'Segoe UI', 'Inter', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* floating animated particles */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* main glass card */
+        .hub-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(12, 18, 28, 0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            padding: 2rem 2rem 2rem 2rem;
+            transition: all 0.2s;
+        }
+
+        /* opening curtain animation */
+        .curtain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000e6;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.9s ease;
+            transform: translateY(0%);
+            pointer-events: none;
+            backdrop-filter: blur(8px);
+        }
+
+        .curtain-closed {
+            transform: translateY(-100%);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .welcome-logo {
+            text-align: center;
+            animation: titleGlow 1s infinite alternate;
+        }
+
+        .welcome-logo h1 {
+            font-size: clamp(2rem, 9vw, 5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347, #FF6A88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 140, 0, 0.5);
+        }
+
+        .welcome-logo p {
+            color: #ffdd99;
+            font-size: 1.2rem;
+            margin-top: 0.7rem;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        @keyframes titleGlow {
+            0% { filter: drop-shadow(0 0 2px #ffaa33); opacity: 0.9; }
+            100% { filter: drop-shadow(0 0 20px #ff7733); opacity: 1; }
+        }
+
+        /* header area */
+        .hero-brand {
+            text-align: center;
+            margin-bottom: 2.2rem;
+        }
+
+        .name-glow {
+            font-size: clamp(1.9rem, 6vw, 3.8rem);
+            font-weight: 800;
+            background: linear-gradient(125deg, #FDFBF7, #FFE0B5, #FFBC6E);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            color: #b9c7dd;
+            font-weight: 400;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* social platform grid with links */
+        .platforms-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2.5rem 0 2rem;
+        }
+
+        .social-card {
+            background: rgba(20, 28, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.8rem 1.2rem;
+            width: 190px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 220, 150, 0.3);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transform-style: preserve-3d;
+            animation: cardFloat 4s infinite alternate ease-in-out;
+            text-decoration: none;
+            display: block;
+        }
+
+        /* different floating delays */
+        .social-card:nth-child(1) { animation-delay: 0s; }
+        .social-card:nth-child(2) { animation-delay: 0.15s; }
+        .social-card:nth-child(3) { animation-delay: 0.3s; }
+        .social-card:nth-child(4) { animation-delay: 0.45s; }
+        .social-card:nth-child(5) { animation-delay: 0.6s; }
+
+        @keyframes cardFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .social-card:hover {
+            transform: scale(1.05) translateY(-8px);
+            background: rgba(45, 55, 80, 0.85);
+            border-color: rgba(255, 200, 100, 0.9);
+            box-shadow: 0 28px 40px -8px black;
+            transition: 0.2s;
+        }
+
+        .card-icon {
+            font-size: 3.8rem;
+            filter: drop-shadow(2px 6px 10px rgba(0, 0, 0, 0.5));
+            margin-bottom: 0.8rem;
+        }
+
+        .social-name {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(145deg, #fff, #ffdd99);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .social-desc {
+            font-size: 0.7rem;
+            color: #a6b3cf;
+            margin-top: 0.4rem;
+        }
+
+        /* creator spotlight */
+        .creator-spotlight {
+            background: linear-gradient(115deg, rgba(0, 20, 35, 0.7), rgba(20, 10, 35, 0.8));
+            border-radius: 2rem;
+            padding: 1.2rem 1.8rem;
+            margin: 1.8rem 0 1rem;
+            text-align: center;
+            border: 1px solid rgba(255, 175, 75, 0.5);
+            backdrop-filter: blur(6px);
+        }
+
+        .creator-spotlight h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #FFD966, #FF9966);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .creator-badge {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 0.8rem 0 0.2rem;
+        }
+
+        .badge-chip {
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 60px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            color: #fae6c3;
+            border: 0.5px solid #ffb66b;
+            font-weight: 500;
+        }
+
+        /* live toast message */
+        .live-toast {
+            position: fixed;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #11161fdd;
+            backdrop-filter: blur(20px);
+            color: #FFE3B5;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 1rem;
+            border-left: 6px solid #F9A826;
+            z-index: 300;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 1.2, 0.4, 1);
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .live-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6b7c9e;
+            border-top: 1px dashed rgba(255,215,150,0.2);
+            padding-top: 1.3rem;
+        }
+
+        @media (max-width: 680px) {
+            .social-card {
+                width: 150px;
+                padding: 1.2rem 0.7rem;
+            }
+            .card-icon { font-size: 2.8rem; }
+            .social-name { font-size: 1.2rem; }
+            .creator-spotlight h3 { font-size: 1.3rem; }
+            .live-toast { white-space: normal; width: 85%; text-align: center; font-size: 0.85rem; }
+        }
+
+        /* ripple animation class for dynamic click feedback */
+        .ripple-effect {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,200,100,0.6), rgba(255,100,50,0.2));
+            transform: scale(0);
+            pointer-events: none;
+            z-index: 1000;
+            animation: rippleAnim 0.6s ease-out forwards;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(8);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<!-- Opening curtain with special animation -->
+<div id="curtainOverlay" class="curtain-overlay">
+    <div class="welcome-logo">
+        <h1>⚡ SENG SOKSOMNANG ⚡</h1>
+        <p>✦ Your Digital Command Center ✦</p>
+        <div style="margin-top: 20px; font-size: 0.9rem; color:#ffbe76;">Facebook · TikTok · Telegram · Discord</div>
+    </div>
+</div>
+
+<div class="hub-container">
+    <div class="hero-brand">
+        <div class="name-glow">🌐 SENG SOKSOMNANG 🌐</div>
+        <div class="tagline">Connecting Creativity Across The Universe — Join the Movement</div>
+    </div>
+
+    <!-- Social media cards with actual working links (using placeholders but can be replaced) 
+         For demonstration I'll use official main links, you can replace with Seng SokSomnang's real profiles -->
+    <div class="platforms-grid">
+        <a href="https://www.facebook.com/profile.php?id=100093613724700" target="_blank" rel="noopener noreferrer" class="social-card" data-platform="Facebook">
+            <div class="card-icon">📘💙</div>
+            <div class="social-name">Facebook</div>
+            <div class="social-desc">Connect & Share World</div>
+        </a>
+        <a href="https://www.tiktok.com/@imaluzer1?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" class="social-card" data-platform="TikTok">
+            <div class="card-icon">🎵🔥</div>
+            <div class="social-name">TikTok</div>
+            <div class="social-desc">Viral & Creative Hub</div>
+        </a>
+        <a href="https://t.me/nangmare" target="_blank" rel="noopener noreferrer" class="social-card" data-platform="Telegram">
+            <div class="card-icon">✈️💬</div>
+            <div class="social-name">Telegram</div>
+            <div class="social-desc">Instant & Secure</div>
+        </a>
+        <a href="https://discord.gg/gC5XDzKheR" target="_blank" rel="noopener noreferrer" class="social-card" data-platform="Discord">
+            <div class="card-icon">🎮🛸</div>
+            <div class="social-name">Discord</div>
+            <div class="social-desc">Community & Hangout</div>
+        </a>
+        <!-- Special Card for Seng SokSomnang (custom profile link placeholder - replace with actual) -->
+        <a href="#" id="sengSpecialLink" class="social-card" data-platform="SengSokSomnang">
+            <div class="card-icon">👑🌟</div>
+            <div class="social-name">SokSomnang</div>
+            <div class="social-desc">Creator's Universe</div>
+        </a>
+    </div>
+
+    <!-- Creator's special highlight + engagement -->
+    <div class="creator-spotlight">
+        <h3>✨ Seng SokSomnang — The Visionary ✨</h3>
+        <p style="color:#cdd9ff; font-size:0.9rem; margin-top: 6px;">Exploring trends, building communities across Facebook, TikTok, Telegram & Discord</p>
+        <div class="creator-badge">
+            <div class="badge-chip">📱 10K+ Followers</div>
+            <div class="badge-chip">🎬 Top Creator</div>
+            <div class="badge-chip">💬 Global Community</div>
+            <div class="badge-chip">🚀 Next-Gen Vision</div>
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        💡 Tap any platform — Explore the digital ecosystem of Seng SokSomnang. Each link opens in a new tab!
+    </div>
+</div>
+
+<div id="toastMessage" class="live-toast">✨ Welcome to the network ✨</div>
+
+<script>
+    (function() {
+        // ------------------- 1. CURTAIN OPEN ANIMATION (special entrance) -------------------
+        const curtain = document.getElementById('curtainOverlay');
+        if (curtain) {
+            window.addEventListener('load', () => {
+                // Small delay for dramatic effect
+                setTimeout(() => {
+                    curtain.classList.add('curtain-closed');
+                    setTimeout(() => {
+                        if(curtain && curtain.parentNode) curtain.style.display = 'none';
+                    }, 1300);
+                }, 900);
+            });
+        }
+
+        // ------------------- 2. PARTICLE BACKGROUND (cosmic animation) -------------------
+        const canvas = document.getElementById('particleCanvas');
+        let ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const PARTICLE_NUM = 110;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        class FloatingParticle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.3 + (Math.random() > 0.7 ? -0.2 : 0.2);
+                this.alpha = Math.random() * 0.5 + 0.2;
+                this.color = `rgba(${180 + Math.random() * 75}, ${140 + Math.random() * 80}, 220, ${this.alpha})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < -20) this.x = width + 20;
+                if (this.x > width + 20) this.x = -20;
+                if (this.y < -20) this.y = height + 20;
+                if (this.y > height + 20) this.y = -20;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = "rgba(160, 120, 255, 0.5)";
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < PARTICLE_NUM; i++) {
+                particles.push(new FloatingParticle());
+            }
+        }
+
+        function animateParticles() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            ctx.shadowBlur = 0;
+            for (let p of particles) {
+                p.update();
+                p.draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        function setupParticles() {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+        setupParticles();
+
+        // ------------------- 3. TOAST & SPECIAL INTERACTION ON CLICK (animation before redirect) -------------------
+        const toast = document.getElementById('toastMessage');
+        let toastTimer = null;
+
+        function showCustomToast(message, duration = 2200) {
+            if (toast) {
+                toast.innerText = message;
+                toast.classList.add('show');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, duration);
+            }
+        }
+
+        // Add ripple effect + hover magic
+        function addRippleEffect(x, y) {
+            const rippleDiv = document.createElement('div');
+            rippleDiv.classList.add('ripple-effect');
+            rippleDiv.style.left = `${x - 20}px`;
+            rippleDiv.style.top = `${y - 20}px`;
+            rippleDiv.style.width = '40px';
+            rippleDiv.style.height = '40px';
+            document.body.appendChild(rippleDiv);
+            setTimeout(() => {
+                rippleDiv.remove();
+            }, 600);
+        }
+
+        // special spark effect on Seng SokSomnang card
+        function burstSparkles(x, y) {
+            for (let i = 0; i < 22; i++) {
+                const star = document.createElement('div');
+                star.style.position = 'fixed';
+                star.style.width = `${5 + Math.random() * 7}px`;
+                star.style.height = `${5 + Math.random() * 7}px`;
+                star.style.background = `radial-gradient(circle, #FFD966, #FFA559, #ff6f4a)`;
+                star.style.borderRadius = '50%';
+                star.style.left = `${x + (Math.random() - 0.5) * 45}px`;
+                star.style.top = `${y + (Math.random() - 0.5) * 45}px`;
+                star.style.pointerEvents = 'none';
+                star.style.zIndex = '1500';
+                star.style.opacity = '0.9';
+                star.style.filter = 'blur(1px)';
+                star.style.transition = 'transform 0.7s ease-out, opacity 0.9s';
+                document.body.appendChild(star);
+                const deltaX = (Math.random() - 0.5) * 140;
+                const deltaY = (Math.random() - 0.5) * 100 - 50;
+                setTimeout(() => {
+                    star.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0)`;
+                    star.style.opacity = '0';
+                }, 10);
+                setTimeout(() => star.remove(), 800);
+            }
+        }
+
+        // Function to handle platform click, show animation + custom toast then allow navigation after microdelay
+        const allCards = document.querySelectorAll('.social-card');
+        
+        // For preventing double navigation interruption but still smooth
+        allCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                const platform = card.getAttribute('data-platform');
+                // Special treatment for Seng SokSomnang custom link (we will handle custom message and open portfolio)
+                if (platform === 'SengSokSomnang') {
+                    e.preventDefault(); // we control custom redirect or open modal + open new link
+                    // Create super special animation for the creator name
+                    const rect = card.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    burstSparkles(centerX, centerY);
+                    showCustomToast('🌟 SENG SOKSOMNANG — The Creator Hub! Official page loading... 🌟', 2100);
+                    // Additional ripple pulse on body
+                    addRippleEffect(centerX, centerY);
+                    // Add bouncing effect to entire spotlight
+                    const spotlightDiv = document.querySelector('.creator-spotlight');
+                    if(spotlightDiv) {
+                        spotlightDiv.style.transform = 'scale(1.01)';
+                        setTimeout(() => spotlightDiv.style.transform = '', 300);
+                    }
+                    // actual link: you can replace with actual profile link (for demo, open a mock about page? but we will open a new tab to a portfolio)
+                    // Instead of dead link, I'll open a cool "Seng SokSomnang" showcase (dynamic new tab)
+                    setTimeout(() => {
+                        window.open('https://linktr.ee/sengsoksomnang', '_blank'); 
+                        // Fallback if linktr not exist, you can customize to real profile. For demo it's a placeholder where user can update URL.
+                        // Alternatively you can replace it with actual facebook/tiktok profile of Seng SokSomnang.
+                    }, 400);
+                } 
+                else {
+                    // For Facebook, TikTok, Telegram, Discord normal links – we show cool toast animation before redirection
+                    e.preventDefault(); // we will handle animation then redirect manually
+                    const platformName = platform;
+                    let toastMsg = '';
+                    switch(platformName) {
+                        case 'Facebook': toastMsg = '📘 Facebook — Join Seng SokSomnang\'s community! Redirecting...'; break;
+                        case 'TikTok': toastMsg = '🎵 TikTok — Watch amazing content by Seng SokSomnang! 📲 Redirecting...'; break;
+                        case 'Telegram': toastMsg = '✈️ Telegram — Exclusive updates & insider access! Redirecting...'; break;
+                        case 'Discord': toastMsg = '🎮 Discord — Chat & connect with the Somnang squad! Redirecting...'; break;
+                        default: toastMsg = `✨ Explore ${platformName} ✨`;
+                    }
+                    showCustomToast(toastMsg, 1700);
+                    // Ripple effect on click position
+                    const clickX = e.clientX;
+                    const clickY = e.clientY;
+                    addRippleEffect(clickX, clickY);
+                    // Add a little scaling animation to the card
+                    card.style.transform = 'scale(0.97)';
+                    setTimeout(() => { card.style.transform = ''; }, 150);
+                    
+                    // Redirect after animation duration (smooth)
+                    const targetUrl = card.getAttribute('href');
+                    if (targetUrl && targetUrl !== '#') {
+                        setTimeout(() => {
+                            window.open(targetUrl, '_blank');
+                        }, 500);
+                    } else {
+                        // fallback: show a message if link missing
+                        showCustomToast(`🔗 ${platformName} link will be available soon!`, 1500);
+                    }
+                }
+            });
+        });
+
+        // Additional seng special handling for the custom link (already inside, but we also ensure id for seng link)
+        const sengLink = document.getElementById('sengSpecialLink');
+        if(sengLink) {
+            // preload double-check already covered by dataset, but add extra touch: hover soundless effect
+            sengLink.addEventListener('mouseenter', () => {
+                // just micro glow
+                sengLink.style.transition = '0.1s';
+            });
+        }
+
+        // Also add entrance animation after curtain: show welcome toast after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showCustomToast('✨ Welcome to Seng SokSomnang\'s social universe ✨ Tap any card to explore!', 2800);
+                // also make particle burst at center
+                const containerRect = document.querySelector('.hub-container').getBoundingClientRect();
+                const midX = containerRect.left + containerRect.width/2;
+                const midY = containerRect.top + 80;
+                addRippleEffect(midX, midY);
+                // additional tiny floating spark
+                for(let i=0;i<6;i++) {
+                    setTimeout(() => {
+                        const fakeX = midX + (Math.random() - 0.5) * 100;
+                        const fakeY = midY + (Math.random() - 0.5) * 60;
+                        addRippleEffect(fakeX, fakeY);
+                    }, i*100);
+                }
+            }, 1500);
+        });
+        
+        // DRY: tool to show custom + small additional console free style, but we already have
+        // Adding micro movement effect to background based on mouse? optional: 
+        document.body.addEventListener('mousemove', (e) => {
+            if(Math.random() < 0.04) {
+                const glint = document.createElement('div');
+                glint.style.position = 'fixed';
+                glint.style.width = '2px';
+                glint.style.height = '2px';
+                glint.style.background = '#ffcf8a';
+                glint.style.borderRadius = '50%';
+                glint.style.left = `${e.clientX}px`;
+                glint.style.top = `${e.clientY}px`;
+                glint.style.pointerEvents = 'none';
+                glint.style.opacity = '0.5';
+                glint.style.zIndex = '999';
+                document.body.appendChild(glint);
+                setTimeout(() => glint.remove(), 350);
+            }
+        });
+        
+        // for any external links that might not have dataset but its fine.
+        // Provide direct visual feedback for SengSokSomnang badge
+        const spotlightDiv = document.querySelector('.creator-spotlight');
+        if(spotlightDiv) {
+            spotlightDiv.addEventListener('click', (e) => {
+                // just a subtle reminder
+                const rectSpan = spotlightDiv.getBoundingClientRect();
+                addRippleEffect(rectSpan.left + 30, rectSpan.top + 30);
+                showCustomToast('🌟 Seng SokSomnang — bridging communities across all platforms! 🌟', 1800);
+            });
+        }
+        
+    })();
+</script>
+</body>
+</html>
